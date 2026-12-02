@@ -12,12 +12,14 @@ public class TaskFileManager {
 
     private static final String FILE_NAME = "tasks.txt";
 
+    private TaskFileManager() {}
+
     /**
      * Loads all tasks from the file.
      *
      * @return list of tasks
      */
-    public List<Task> loadTasks() {
+    public static List<Task> loadTasks() {
 
         List<Task> tasks = new ArrayList<>();
 
@@ -62,7 +64,7 @@ public class TaskFileManager {
      *
      * @param tasks list of tasks
      */
-    public void saveTasks(List<Task> tasks) {
+    public static void saveTasks(List<Task> tasks) {
 
         Path path = Path.of(FILE_NAME);
 
