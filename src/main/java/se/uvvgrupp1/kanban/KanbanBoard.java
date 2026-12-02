@@ -72,24 +72,24 @@ public class KanbanBoard {
             String heading = status.name();
             int width = Math.max(24, heading.length());
 
-        for (String row : rows) {
-            width = Math.max(width, row.length());
+            for (String row : rows) {
+                width = Math.max(width, row.length());
+            }
+
+            String border = "+" + "-".repeat(width + 2) + "+";
+            String rowFormat = "| %-" + width + "s |";
+
+            board.append(border).append(newline);
+            board.append(String.format(rowFormat, heading)).append(newline);
+            board.append(border).append(newline);
+
+            for (String row : rows) {
+                board.append(String.format(rowFormat, row)).append(newline);
+            }
+
+            board.append(border).append(newline).append(newline);
         }
 
-        String border = "+" + "-".repeat(width + 2) + "+";
-        String rowFormat = "| %-" + width + "s |";
-
-        board.append(border).append(newline);
-        board.append(String.format(rowFormat, heading)).append(newline);
-        board.append(border).append(newline);
-
-        for (String row : rows) {
-            board.append(String.format(rowFormat, row)).append(newline);
-        }
-
-        board.append(border).append(newline).append(newline);
+        return board.toString();
     }
-
-    return board.toString();
-}
 }
