@@ -10,20 +10,40 @@ import java.util.List;
 
 public class TaskFileManager {
 
-    private static final String FILE_NAME = "tasks.txt";
+    private static final String DEFAULT_FILE = "tasks.txt";
 
-    private TaskFileManager() {}
+    private TaskFileManager() {
+    }
 
     /**
-     * Loads all tasks from the file.
+     * Loads tasks from the default file.
      *
      * @return list of tasks
      */
     public static List<Task> loadTasks() {
+        return loadTasks(DEFAULT_FILE);
+    }
+
+    /**
+     * Saves tasks to the default file.
+     *
+     * @param tasks list of tasks
+     */
+    public static void saveTasks(List<Task> tasks) {
+        saveTasks(tasks, DEFAULT_FILE);
+    }
+
+    /**
+     * Loads all tasks from the specified file.
+     *
+     * @param fileName file to load from
+     * @return list of tasks
+     */
+    public static List<Task> loadTasks(String fileName) {
 
         List<Task> tasks = new ArrayList<>();
 
-        Path path = Path.of(FILE_NAME);
+        Path path = Path.of(fileName);
 
         if (!Files.exists(path)) {
             return tasks;
@@ -60,18 +80,20 @@ public class TaskFileManager {
     }
 
     /**
-     * Saves all tasks to the file.
+     * Saves all tasks to the specified file.
      *
      * @param tasks list of tasks
+     * @param fileName file to save to
      */
-    public static void saveTasks(List<Task> tasks) {
+    public static void saveTasks(
+            List<Task> tasks,
+            String fileName) {
 
-        Path path = Path.of(FILE_NAME);
+        Path path = Path.of(fileName);
 
         try (BufferedWriter writer = Files.newBufferedWriter(path)) {
 
             for (Task task : tasks) {
-
                 writer.write(task.toString());
                 writer.newLine();
             }
