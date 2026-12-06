@@ -4,46 +4,238 @@ import java.util.List;
 import java.util.Scanner;
 
 public class KanbanCLI {
+
     private final Scanner scanner = new Scanner(System.in);
 
+    private final KanbanBoard board = new KanbanBoard();
+
+    private List<Task> taskList;
+
+    /**
+     * Starts the application.
+     */
+    public void start() {
+
+        taskList = TaskFileManager.loadTasks();
+
+        reloadBoard();
+
+        boolean running = true;
+
+        while (running) {
+
+            System.out.println(board.formatBoard());
+
+            System.out.println("""
+                    
+                    1. Skapa uppgift
+                    2. Flytta uppgift
+                    3. Ta bort uppgift
+                    4. Avsluta
+                    """);
+
+            System.out.print("Val: ");
+
+            int choice = readMenuChoice();
+
+            switch (choice) {
+
+                case 1 -> createTask(taskList);
+
+                case 2 -> moveTask();
+
+                case 3 -> removeTask();
+
+                case 4 -> running = false;
+
+                default -> System.out.println("Ogiltigt val.");
+            }
+        }
+    }
+
+    /**
+     * Reads the selected menu option.
+     *
+     * @return selected menu option or -1
+     */
     private int readMenuChoice() {
+
         if (validInt()) {
             return scanner.nextInt();
-        } else {
-            return -1;
         }
+
+        scanner.nextLine();
+
+        return -1;
     }
 
+    /**
+     * Creates a new task.
+     *
+     * @param taskList current task list
+     */
     private void createTask(List<Task> taskList) {
+
+        scanner.nextLine();
+
+        System.out.print("Titel: ");
+
         String taskMessage = scanner.nextLine();
 
-        if (taskMessage.length() > 100) {
+        if (taskMessage.contains(";")) {
 
-            //Kalla på metod eller skriva ut felmeddelande lokalt
+            System.out.println(
+                    "Semikolon ';' är inte tillåtet i titlar."
+            );
 
-        } else {
-            TaskManager.createTask(taskList, taskMessage);
+            return;
+        }
+
+        try {
+
+            TaskManager.createTask(
+                    taskList,
+                    taskMessage
+            );
+
+            reloadBoard();
+
+            System.out.println("Uppgiften skapades.");
+
+        } catch (IllegalArgumentException e) {
+
+            System.out.println(e.getMessage());
         }
     }
 
-    // Read an ID/status, call TaskManager.moveTask(...)
+    /**
+     * Moves a task to a new status.
+     */
     private void moveTask() {
-        //Oklart hur det ska samspela med printouts
-        if (validInt()) {
-            TaskManager.moveTask(null, scanner.nextInt())
-        }
-    } 
 
-    // Read an ID, call TaskManager.removeTask(...)
+        System.out.print("Task ID: ");
+
+        if (!validInt()) {
+
+            System.out.println("Ogiltigt ID.");
+
+            scanner.nextLine();
+
+            return;
+        }
+
+        int id = scanner.nextInt();
+
+        System.out.println("""
+                
+                1. TODO
+                2. IN_PROGRESS
+                3. DONE
+                """);
+
+        System.out.print("Ny status: ");
+
+        if (!validInt()) {
+
+            System.out.println("Ogiltigt val.");
+
+            scanner.nextLine();
+
+            return;
+        }
+
+        int choice = scanner.nextInt();
+
+        Status status = switch (choice) {
+
+            case 1 -> Status.TODO;
+            case 2 -> Status.IN_PROGRESS;
+            case 3 -> Status.DONE;
+
+            default -> null;
+        };
+
+        if (status == null) {
+
+            System.out.println("Ogiltigt val.");
+
+            return;
+        }
+
+        boolean moved = TaskManager.moveTask(
+                taskList,
+                id,
+                status
+        );
+
+        if (moved) {
+
+            reloadBoard();
+
+            System.out.println("Uppgiften flyttades.");
+
+        } else {
+
+            System.out.println("Ingen uppgift hittades.");
+        }
+    }
+
+    /**
+     * Removes a task by ID.
+     */
     private void removeTask() {
 
-    } 
+        System.out.print("Task ID: ");
 
+        if (!validInt()) {
+
+            System.out.println("Ogiltigt ID.");
+
+            scanner.nextLine();
+
+            return;
+        }
+
+        int id = scanner.nextInt();
+
+        boolean removed = TaskManager.removeTask(
+                taskList,
+                id
+        );
+
+        if (removed) {
+
+            reloadBoard();
+
+            System.out.println("Uppgiften togs bort.");
+
+        } else {
+
+            System.out.println("Ingen uppgift hittades.");
+        }
+    }
+
+    /**
+     * Synchronizes the board with the current task list.
+     */
+    private void reloadBoard() {
+
+        board.clear();
+
+        // KanbanBoard använder en egen lista.
+        // Därför måste tavlan uppdateras efter varje ändring.
+        for (Task task : taskList) {
+
+            board.addTask(task);
+        }
+    }
 
     private boolean validInt() {
+
         if (scanner.hasNext()) {
             return scanner.hasNextInt();
         }
+
         return false;
     }
 }
