@@ -23,6 +23,13 @@ public class KanbanBoard {
         return List.copyOf(tasks);
     }
 
+    /**
+     * Used by KanbanCLI when reloading the board from the task list.
+     */
+    public void clear(){
+        tasks.clear();
+    }
+
     public Optional<Task> findTaskById(int id) {
         return tasks.stream().filter(task -> task.getId() == id).findFirst();
     }
@@ -55,40 +62,135 @@ public class KanbanBoard {
      * @return the formatted board text
      */
     public String formatBoard() {
+
         String newline = System.lineSeparator();
+
+        int width = 24;
+
+        List<String> todo = new ArrayList<>();
+        List<String> inProgress = new ArrayList<>();
+        List<String> done = new ArrayList<>();
+
+        for (Task task : getTaskByStatus(Status.TODO)) {
+            todo.add("[" + task.getId() + "] " + task.getTitle());
+        }
+
+        for (Task task : getTaskByStatus(Status.IN_PROGRESS)) {
+            inProgress.add("[" + task.getId() + "] " + task.getTitle());
+        }
+
+        for (Task task : getTaskByStatus(Status.DONE)) {
+            done.add("[" + task.getId() + "] " + task.getTitle());
+        }
+
+        if (todo.isEmpty()) {
+            todo.add("(No assignments)");
+        }
+
+        if (inProgress.isEmpty()) {
+            inProgress.add("(No assignments)");
+        }
+
+        if (done.isEmpty()) {
+            done.add("(No assignments)");
+        }
+
+        int maxRows = Math.max(
+                todo.size(),
+                Math.max(
+                        inProgress.size(),
+                        done.size()
+                )
+        );
+
+        String border = "+"
+                + "-".repeat(width + 2)
+                + "+";
+
         StringBuilder board = new StringBuilder();
 
-        for (Status status : Status.values()) {
-            List<String> rows = new ArrayList<>();
+        board.append(border)
+                .append("  ")
+                .append(border)
+                .append("  ")
+                .append(border)
+                .append(newline);
 
-            for (Task task : getTaskByStatus(status)) {
-                rows.add("[" + task.getId() + "] " + task.getTitle());
-            }
+        board.append(
+                        String.format(
+                                "| %-" + width + "s |",
+                                "TODO"
+                        )
+                )
+                .append("  ")
+                .append(
+                        String.format(
+                                "| %-" + width + "s |",
+                                "IN_PROGRESS"
+                        )
+                )
+                .append("  ")
+                .append(
+                        String.format(
+                                "| %-" + width + "s |",
+                                "DONE"
+                        )
+                )
+                .append(newline);
 
-            if (rows.isEmpty()) {
-                rows.add("(No assignments)");
-            }
+        board.append(border)
+                .append("  ")
+                .append(border)
+                .append("  ")
+                .append(border)
+                .append(newline);
 
-            String heading = status.name();
-            int width = Math.max(24, heading.length());
+        for (int i = 0; i < maxRows; i++) {
 
-            for (String row : rows) {
-                width = Math.max(width, row.length());
-            }
+            String todoRow =
+                    i < todo.size()
+                            ? todo.get(i)
+                            : "";
 
-            String border = "+" + "-".repeat(width + 2) + "+";
-            String rowFormat = "| %-" + width + "s |";
+            String progressRow =
+                    i < inProgress.size()
+                            ? inProgress.get(i)
+                            : "";
 
-            board.append(border).append(newline);
-            board.append(String.format(rowFormat, heading)).append(newline);
-            board.append(border).append(newline);
+            String doneRow =
+                    i < done.size()
+                            ? done.get(i)
+                            : "";
 
-            for (String row : rows) {
-                board.append(String.format(rowFormat, row)).append(newline);
-            }
-
-            board.append(border).append(newline).append(newline);
+            board.append(
+                            String.format(
+                                    "| %-" + width + "s |",
+                                    todoRow
+                            )
+                    )
+                    .append("  ")
+                    .append(
+                            String.format(
+                                    "| %-" + width + "s |",
+                                    progressRow
+                            )
+                    )
+                    .append("  ")
+                    .append(
+                            String.format(
+                                    "| %-" + width + "s |",
+                                    doneRow
+                            )
+                    )
+                    .append(newline);
         }
+
+        board.append(border)
+                .append("  ")
+                .append(border)
+                .append("  ")
+                .append(border)
+                .append(newline);
 
         return board.toString();
     }
