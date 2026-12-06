@@ -12,6 +12,23 @@ public class KanbanCLI {
     private List<Task> taskList;
 
     /**
+     * Clears the terminal window.
+     */
+    private void clearScreen() {
+
+        System.out.print("\033[H\033[2J");
+        System.out.flush();
+    }
+
+    private void pause() {
+
+        System.out.println();
+        System.out.print("Tryck Enter för att fortsätta...");
+        scanner.nextLine();
+        scanner.nextLine();
+    }
+
+    /**
      * Starts the application.
      */
     public void start() {
@@ -23,6 +40,8 @@ public class KanbanCLI {
         boolean running = true;
 
         while (running) {
+
+            clearScreen();
 
             System.out.println(board.formatBoard());
 
@@ -78,17 +97,24 @@ public class KanbanCLI {
 
         scanner.nextLine();
 
-        System.out.print("Titel: ");
+        String taskMessage;
 
-        String taskMessage = scanner.nextLine();
+        while (true) {
 
-        if (taskMessage.contains(";")) {
+            System.out.print("Titel: ");
 
-            System.out.println(
-                    "Semikolon ';' är inte tillåtet i titlar."
-            );
+            taskMessage = scanner.nextLine();
 
-            return;
+            if (taskMessage.contains(";")) {
+
+                System.out.println(
+                        "Semikolon ';' är inte tillåtet i titlar. Försök igen."
+                );
+
+                continue;
+            }
+
+            break;
         }
 
         try {
@@ -173,10 +199,12 @@ public class KanbanCLI {
             reloadBoard();
 
             System.out.println("Uppgiften flyttades.");
+            pause();
 
         } else {
 
             System.out.println("Ingen uppgift hittades.");
+            pause();
         }
     }
 
@@ -212,6 +240,7 @@ public class KanbanCLI {
         } else {
 
             System.out.println("Ingen uppgift hittades.");
+            pause();
         }
     }
 
