@@ -67,7 +67,10 @@ public class KanbanCLI {
 
                 case 4 -> running = false;
 
-                default -> System.out.println("Ogiltigt val.");
+                default -> {
+                    System.out.println("Ogiltigt val.");
+                pause();
+                }
             }
         }
     }
@@ -127,6 +130,7 @@ public class KanbanCLI {
             reloadBoard();
 
             System.out.println("Uppgiften skapades.");
+            pause();
 
         } catch (IllegalArgumentException e) {
 
@@ -184,6 +188,7 @@ public class KanbanCLI {
         if (status == null) {
 
             System.out.println("Ogiltigt val.");
+            pause();
 
             return;
         }
@@ -236,6 +241,7 @@ public class KanbanCLI {
             reloadBoard();
 
             System.out.println("Uppgiften togs bort.");
+            pause();
 
         } else {
 
