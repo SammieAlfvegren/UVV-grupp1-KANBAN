@@ -204,6 +204,8 @@ public class KanbanCLI {
 
             reloadBoard();
 
+            TaskFileManager.saveTasks(taskList);
+
             System.out.println("Uppgiften flyttades.");
             pause();
 
@@ -241,6 +243,8 @@ public class KanbanCLI {
         if (removed) {
 
             reloadBoard();
+
+            TaskFileManager.saveTasks(taskList);
 
             System.out.println("Uppgiften togs bort.");
             pause();
