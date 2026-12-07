@@ -68,7 +68,7 @@ class TaskManagerTest {
 
     @Test
     void moveTaskTest_changesStatusAndReturnsTrue() {
-        tasks.add(new Task(5, "Move me", Status.TODO));
+        tasks.add(new Task(5, "Task", Status.TODO));
 
         boolean result = TaskManager.moveTask(tasks, 5, Status.DONE);
 
@@ -77,7 +77,7 @@ class TaskManagerTest {
     }
 
     @Test
-    void moveTaskTest_returnsFalse_whenIdNotFound() {
+    void moveTaskTest_returnsFalseWhenIdNotFound() {
         tasks.add(new Task(5, "Task", Status.TODO));
 
         assertFalse(TaskManager.moveTask(tasks, 99, Status.DONE));
@@ -86,8 +86,8 @@ class TaskManagerTest {
 
     @Test
     void removeTaskTest_removesTaskAndReturnsTrue() {
-        tasks.add(new Task(1, "A", Status.TODO));
-        tasks.add(new Task(2, "B", Status.TODO));
+        tasks.add(new Task(1, "Task", Status.TODO));
+        tasks.add(new Task(2, "Task", Status.TODO));
 
         boolean result = TaskManager.removeTask(tasks, 1);
 
@@ -98,7 +98,7 @@ class TaskManagerTest {
 
     @Test
     void removeTaskTest_returnsFalse_whenIdNotFound() {
-        tasks.add(new Task(1, "A", Status.TODO));
+        tasks.add(new Task(1, "Task", Status.TODO));
 
         assertFalse(TaskManager.removeTask(tasks, 99));
         assertEquals(1, tasks.size());
