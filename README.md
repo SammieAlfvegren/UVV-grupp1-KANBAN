@@ -2,45 +2,47 @@
 
 ## Projektidé
 
-Vi ska skapa en textbaserad Kanban-tavla i Java.
+Kanban Board är en textbaserad Kanban-tavla utvecklad i Java.
 
-Programmet ska fungera ungefär som Trello eller GitHub Projects, men köras i terminalen.
+Programmet fungerar som en förenklad version av GitHub Projects och körs direkt i terminalen.
 
-Användaren ska kunna:
+Användaren kan:
 
 - Skapa uppgifter
-- Visa alla uppgifter
-- Flytta uppgifter mellan olika kolumner
+- Visa uppgifter
+- Flytta uppgifter mellan kolumner
 - Ta bort uppgifter
 - Spara uppgifter mellan körningar
 
-Kolumner:
+---
+
+## Kolumner
+
+Programmet använder tre statusar:
 
 - TODO
 - IN_PROGRESS
 - DONE
 
-Exempel:
+---
+
+## Exempel
 
 ```text
-==================================================
-                     TODO
-==================================================
++--------------------------+ +--------------------------+ +--------------------------+
+| TODO                     | | IN_PROGRESS              | | DONE                     |
++--------------------------+ +--------------------------+ +--------------------------+
+| [436] Skriva README      | | [214] Skriva tester      | | [817] Skapa GitHub       |
+| [326] Fixa buggar        | |                          | |                          |
++--------------------------+ +--------------------------+ +--------------------------+
 
-[2] Skriva tester
-
-==================================================
-                 IN_PROGRESS
-==================================================
-
-[1] Skriva README
-
-==================================================
-                     DONE
-==================================================
-
-(Inga uppgifter)
+1. Skapa uppgift
+2. Flytta uppgift
+3. Ta bort uppgift
+4. Avsluta
 ```
+
+---
 
 ## Projektstruktur
 
@@ -57,18 +59,52 @@ UVV-grupp1-KANBAN
     │   └── java
     │       └── se.uvvgrupp1.kanban
     │           ├── Main.java
-    │           ├── Task.java
-    │           ├── Status.java
+    │           ├── KanbanCLI.java
     │           ├── KanbanBoard.java
-    │           └── TaskManager.java
+    │           ├── Task.java
+    │           ├── TaskManager.java
+    │           ├── TaskFileManager.java
+    │           └── Status.java
     │
     └── test
         └── java
             └── se.uvvgrupp1.kanban
                 ├── TaskTest.java
+                ├── TaskManagerTest.java
+                ├── TaskFileManagerTest.java
                 ├── KanbanBoardTest.java
-                └── TaskManagerTest.java
+                └── KanbanCLITest.java
 ```
+
+---
+
+## Maven-kommandon
+
+### Kompilera projektet
+
+```bash
+mvn compile
+```
+
+### Köra tester
+
+```bash
+mvn test
+```
+
+### Bygga projektet
+
+```bash
+mvn clean package
+```
+
+### Starta programmet
+
+```bash
+mvn exec:java
+```
+
+---
 
 ## Klassbeskrivningar
 
@@ -76,22 +112,23 @@ UVV-grupp1-KANBAN
 
 Programmets startpunkt.
 
+Ansvarar för att starta programmet genom att skapa och starta `KanbanCLI`.
+
+---
+
+### KanbanCLI
+
+Programmets användargränssnitt.
+
 Ansvarar för:
 
 - Menyer
-- Användarens val
 - Inmatning från tangentbordet
-- Att koppla ihop resten av programmet
+- Utskrift av Kanban-tavlan
+- Felhantering
+- Kommunikation mellan användaren och programmets logik
 
-Exempel:
-
-```text
-1. Visa tavla
-2. Skapa uppgift
-3. Flytta uppgift
-4. Ta bort uppgift
-5. Avsluta
-```
+---
 
 ### Task
 
@@ -99,9 +136,9 @@ Representerar en uppgift på tavlan.
 
 Varje uppgift innehåller:
 
-- Ett ID
-- En titel
-- En status
+- ID
+- Titel
+- Status
 
 Exempel:
 
@@ -111,11 +148,13 @@ Titel: Skriva README
 Status: TODO
 ```
 
+---
+
 ### Status
 
-Anger vilken kolumn en uppgift ligger i.
+Representerar de olika kolumnerna på tavlan.
 
-Möjliga statusar:
+Möjliga värden:
 
 ```text
 TODO
@@ -123,54 +162,70 @@ IN_PROGRESS
 DONE
 ```
 
-Exempel:
-
-```text
-Skriva README -> TODO
-Skriva tester -> IN_PROGRESS
-Skapa GitHub-repo -> DONE
-```
+---
 
 ### KanbanBoard
 
-Representerar själva tavlan.
+Ansvarar för att visa Kanban-tavlan.
 
-KanbanBoard håller reda på alla uppgifter som finns i systemet.
+KanbanBoard grupperar uppgifter efter status och formaterar dem för utskrift i terminalen.
 
-Exempel:
-
-```text
-TODO
-- Skriva README
-
-IN_PROGRESS
-- Skriva tester
-
-DONE
-- Skapa GitHub-repo
-```
+---
 
 ### TaskManager
 
 Ansvarar för programmets logik.
 
-TaskManager används när användaren vill:
+Används för att:
 
 - Skapa uppgifter
 - Flytta uppgifter
 - Ta bort uppgifter
+- Generera unika ID:n
 
-
-TaskManager fungerar som länken mellan användaren och tavlan.
+---
 
 ### TaskFileManager
 
-- Läsa från tasks.txt
-- Skriva till tasks.txt
+Ansvarar för filhantering.
 
-### tasks.txt
+Används för att:
 
-Innehåller alla sparade uppgifter.
+- Läsa uppgifter från fil
+- Skriva uppgifter till fil
+
+---
+
+## Tester
+
+Projektet innehåller enhetstester för:
+
+- Task
+- TaskManager
+- TaskFileManager
+- KanbanBoard
+
+Tester skrivna med JUnit körs med:
+
+```bash
+mvn test
+```
+
+---
+
+## tasks.txt
+
+Alla uppgifter sparas i:
+
+```text
+tasks.txt
+```
+
+Format:
+
+```text
+id;title;status
+```
 
 Exempel:
 
@@ -180,13 +235,6 @@ Exempel:
 3;Skapa GitHub-repo;DONE
 ```
 
-Filen läses in när programmet startar och uppdateras när uppgifter ändras.
+Filen läses in när programmet startar och skrivs om när uppgifter skapas, flyttas eller tas bort.
 
-
-## Framtida funktioner
-
-Om tid finns kan vi lägga till:
-
-- Prioritet på uppgifter
-
-beep boop
+---
