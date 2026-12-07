@@ -22,14 +22,12 @@ public class TaskManager {
 
     public static void createTask(List<Task> taskList, String text) {
         taskList.add(new Task(generateId(taskList), text, Status.TODO));
-        TaskFileManager.saveTasks(taskList);
     }
 
     public static boolean moveTask(List<Task> taskList, int id, Status newStatus) {
         for (Task task : taskList) {
             if (task.getId() == id) {
                 task.setStatus(newStatus);
-                TaskFileManager.saveTasks(taskList);
                 return true;
             }
         }
@@ -41,7 +39,6 @@ public class TaskManager {
         for (Task task : taskList) {
             if (task.getId() == id) {
                 taskList.remove(counter);
-                TaskFileManager.saveTasks(taskList);
                 return true;
             }
             counter++;

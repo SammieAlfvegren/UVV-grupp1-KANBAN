@@ -2,7 +2,6 @@ package se.uvvgrupp1.kanban;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Stores the tasks on a Kanban board and groups them by their current status.
@@ -19,9 +18,7 @@ public class KanbanBoard {
         tasks.add(task);
     }
 
-    public List<Task> getTasks() {
-        return List.copyOf(tasks);
-    }
+
 
     /**
      * Used by KanbanCLI when reloading the board from the task list.
@@ -30,20 +27,9 @@ public class KanbanBoard {
         tasks.clear();
     }
 
-    public Optional<Task> findTaskById(int id) {
-        return tasks.stream().filter(task -> task.getId() == id).findFirst();
-    }
 
-    /**
-     * Removes all tasks with the specified ID.
-     *
-     * @param id the ID of the task to remove
-     * @return {@code true} if at least one task was removed,
-     * or {@code false} if no task had that ID
-     */
-    public boolean removeTaskById(int id) {
-        return tasks.removeIf(task -> task.getId() == id);
-    }
+
+
 
     /**
      * Returns the tasks that currently have the specified status.

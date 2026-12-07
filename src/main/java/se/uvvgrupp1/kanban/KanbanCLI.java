@@ -59,7 +59,7 @@ public class KanbanCLI {
 
             switch (choice) {
 
-                case 1 -> createTask(taskList);
+                case 1 -> createTask();
 
                 case 2 -> moveTask();
 
@@ -93,10 +93,8 @@ public class KanbanCLI {
 
     /**
      * Creates a new task.
-     *
-     * @param taskList current task list
      */
-    private void createTask(List<Task> taskList) {
+    private void createTask() {
 
         scanner.nextLine();
 
@@ -129,6 +127,8 @@ public class KanbanCLI {
 
             reloadBoard();
 
+            TaskFileManager.saveTasks(taskList);
+
             System.out.println("Uppgiften skapades.");
             pause();
 
@@ -148,6 +148,7 @@ public class KanbanCLI {
         if (!validInt()) {
 
             System.out.println("Ogiltigt ID.");
+            pause();
 
             scanner.nextLine();
 
@@ -223,6 +224,7 @@ public class KanbanCLI {
         if (!validInt()) {
 
             System.out.println("Ogiltigt ID.");
+            pause();
 
             scanner.nextLine();
 
