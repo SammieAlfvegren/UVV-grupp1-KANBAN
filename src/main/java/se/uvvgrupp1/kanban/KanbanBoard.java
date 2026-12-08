@@ -42,6 +42,12 @@ public class KanbanBoard {
         return tasks.stream().filter(task -> task.getStatus() == status).toList();
     }
 
+    /**
+     * Formats the board as one ASCII box per status, stacked vertically.
+     * Each box expands to fit its longest task row.
+     *
+     * @return the formatted board text
+     */
     public String formatBoard() {
         String newline = System.lineSeparator();
         StringBuilder board = new StringBuilder();
