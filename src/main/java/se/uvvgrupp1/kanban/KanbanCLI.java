@@ -263,8 +263,6 @@ public class KanbanCLI {
 
         board.clear();
 
-        // KanbanBoard använder en egen lista.
-        // Därför måste tavlan uppdateras efter varje ändring.
         for (Task task : taskList) {
 
             board.addTask(task);

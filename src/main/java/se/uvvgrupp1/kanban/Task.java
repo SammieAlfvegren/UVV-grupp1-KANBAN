@@ -5,8 +5,6 @@ package se.uvvgrupp1.kanban;
  */
 public class Task {
 
-    // Id ska skapas av TaskManager.
-    // Id får inte ändras efter att uppgiften skapats.
     private final int id;
 
     private String title;
@@ -75,16 +73,6 @@ public class Task {
      */
     @Override
     public String toString() {
-
-        // VIKTIGT:
-        // TaskFileManager kommer läsa och skriva exakt detta format.
-        // Om ni ändrar separatorn eller ordningen måste filhanteringen också ändras.
-        //
-        // Format:
-        // id;title;status
-        //
-        // Exempel:
-        // 1;Skriva README;TODO
 
         return id + ";" + title + ";" + status;
     }
